@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estacio Esportes - Notícias de Esporte</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* Fundo escuro cobrindo a tela */
+#auth-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+/* Caixa central */
+.auth-box {
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  width: 320px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.4);
+  text-align: center;
+}
+
+/* Tabs Login / Registro */
+.tab-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.auth-tab {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  background: #ddd;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: #00c853;
+  color: #fff;
+}
+
+/* Inputs */
+.auth-box input {
+  width: 100%;
+  padding: 8px;
+  margin: 6px 0;
+  border-radius: 6px;
+  border: 1px solid #aaa;
+}
+
+.auth-box button {
+  width: 100%;
+  padding: 10px;
+  background: #00c853;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+    :root {
+      --verde: #04b04a;
+      --preto: #0f0f0f;
+      --cinza-escuro: #1a1a1a;
+      --cinza-medio: #2d2d2d;
+      --cinza-claro: #cccccc;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--preto);
+      color: var(--cinza-claro);
+      line-height: 1.6;
+    }
+
+    /* MENU SUPERIOR */
+    
+    .menu-topo {
+      width: 100%;
+      background: #222;
+      padding: 12px 0;
+      position: sticky;
+      top: 0;
+      z-index: 2000;
+    }
+
+    .menu-topo ul {
+      list-style: none;
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .menu-topo ul li a {
+      color: white;
+      font-size: 18px;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: 0.3s;
+    }
+
+    .menu-topo ul li a:hover {
+      background: #00c853;
+    }
+
+    /* Controle das abas */
+    .aba { display: none; }
+    .aba.ativa { display: block; }
+
+    .topbar {
+      background: var(--verde);
+      color: white;
+      text-align: center;
+      padding: 12px 0;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    header {
+      background: var(--cinza-escuro);
+      padding: 1.5rem 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    }
+
+    .container { width: 90%; max-width: 1200px; margin: 0 auto; }
+
+    /* Destaque */
+    .destaque {
+      background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)),
+                  url('https://source.unsplash.com/random/1600x900/?stadium,night') center/cover;
+      color: white;
+      padding: 130px 0;
+      text-align: center;
+    }
+
+    .destaque h1 { font-size: 4.5rem; margin-bottom: 20px; }
+    .destaque p { font-size: 1.6rem; max-width: 900px; margin: 0 auto 40px; }
+
+    .btn {
+      background: var(--verde);
+      color: white;
+      padding: 16px 40px;
+      border-radius: 10px;
+      font-size: 1.3rem;
+      text-decoration: none;
+      display: inline-block;
+      transition: 0.3s;
+    }
+    .btn:hover { background: #03913b; transform: scale(1.05); }
+
+    /* Notícias */
+    .noticias { padding: 100px 0; }
+    .noticias h2 {
+      text-align: center;
+      font-size: 3rem;
+      margin-bottom: 60px;
+      color: var(--verde);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 35px;
+    }
+
+    /* Flip Card */
+    .card-wrapper { perspective: 1200px; height: 480px; }
+    .card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      cursor: pointer;
+      border-radius: 16px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+    }
+    .card.flipped { transform: rotateY(180deg); }
+
+    .face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .front { background: var(--cinza-medio); }
+    .front img { width: 100%; height: 230px; object-fit: cover; }
+
+    .front-content { padding: 25px; }
+    .front h3 { font-size: 1.4rem; color: white; margin: 15px 0; }
+    .front span { color: var(--verde); font-weight: bold; font-size: 1rem; }
+
+    .back {
+      background: var(--cinza-medio);
+      transform: rotateY(180deg);
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      color: #eee;
+    }
+
+    footer {
+      background: var(--cinza-escuro);
+      color: #999;
+      text-align: center;
+      padding: 60px 0;
+      margin-top: 80px;
+      border-top: 1px solid #333;
+    }
+  </style>
+</head>
+
+<body>
+    <div id="user-box" style="
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: #00c853;
+  padding: 10px 18px;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  display: none;
+  z-index: 5000;
+">
+  Bem-vindo, <span id="user-name"></span>!
+</div>
+
+<!-- TELA DE LOGIN / REGISTRO -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <h2>Estacio Esportes </h2>
+
+    <div class="tab-buttons">
+      <button class="auth-tab active" onclick="showLogin()">Login</button>
+      <button class="auth-tab" onclick="showRegister()">Registrar</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <input type="text" placeholder="Usuário" id="login-user">
+      <input type="password" placeholder="Senha" id="login-pass">
+      <button onclick="enterSite()">Entrar</button>
+    </div>
+
+    <!-- REGISTRO -->
+    <div id="register-form" style="display:none;">
+      <input type="text" placeholder="Novo usuário" id="reg-user">
+      <input type="email" placeholder="Email" id="reg-email">
+      <input type="password" placeholder="Senha" id="reg-pass">
+      <button onclick="registerUser()">Criar conta</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MENU SUPERIOR -->
+<nav class="menu-topo">
+  <ul>
+    <li><a href="#" onclick="mostrarAba('home')">Home</a></li>
+    <li><a href="#" onclick="mostrarAba('contato')">Contato</a></li>
+    <li><a href="#" onclick="mostrarAba('programacao')">Programação</a></li>
+    <li><a href="#" onclick="mostrarAba('sobre')">Sobre</a></li>
+    <li><a href="#" onclick="mostrarAba('continuacao')">Continuação</a></li>
+  </ul>
+</nav>
+
+<!-- HOME (Destaque + Notícias) -->
+<section id="home" class="aba ativa">
+
+  <div class="topbar">
+    Estacio Esportes • Todas as notícias do esporte • 01 de dezembro de 2025
+  </div>
+
+<section class="destaque">
+  <div class="container">
+    <h1>FLAMENGO CAMPEÃO DA LIBERTADORES 2025</h1>
+    <p>Após gol histórico de Danilo, Flamengo conquista o tetra da libertadores!</p>
+    <a href="https://www.youtube.com/watch?v=4EoPvizY1Jk" class="btn" target="_blank">Ver melhores momentos</a>
+  </div>
+</section>
+
+
+  <section class="noticias">
+    <div class="container">
+      <h2>Últimas Notícias</h2>
+
+      <div class="grid">
+
+        <!-- suas notícias originais aqui -->
+        <!-- (todo conteúdo mantido exatamente igual) -->
+
+        <!-- 1 -->
+        <div class="card-wrapper">
+          <div class="card">
+            <div class="face front">
+              <img src="https://media.istockphoto.com/id/490723390/pt/foto/a-entrada-da-fifa-sede-em-zurique.jpg?s=2048x2048&w=is&k=20&c=6pHvEGDVUYCyQ2SOkt90HBVLojJ1SkZRAowDGphpRnw=">
+              <div class="front-content">
+                <span>Futebol • 22h47</span>
+                <h3>FIFA define potes do sorteio para a Copa do Mundo 2026</h3>
+            
+            
+            </div>
+            </div>
+            <div class="face back">
+              <p>A FIFA vai sortear os grupos da Copa do Mundo Masculina de 2026 no próximo dia 5 de dezembro, em Washington DC, capital dos Estados Unidos.</p>
+              <a href="#">Ler matéria completa →</a>
+            </div>
+          </div>
+        </div>
+
+                <!-- 2 -->
+        <div class="card-wrapper">
+          <div class="card">
+            <div class="face front">
+              <img src="https://media.istockphoto.com/id/2159370503/pt/foto/jessie-diggins-wins-the-2024-canmore-15-km-cross-country-ski-world-cup.jpg?s=1024x1024&w=is&k=20&c=qiLT4dYMYSH3cxhz3HnSauUYkdQPGSaExUEu1i89Ndw="
+              <div class="front-content">
+                <span>Cross-country • 22h47</span>
+                <h3>Brasileiro fatura 2 ouros no esqui cross-country</h3>
+            </div>
+            <div class="face back">
+              <p>O esquiador brasileiro Cristian Ribera abriu a temporada paralímpica de esportes na neve com duas medalhas de ouro na Copa Continenal, em Beitostolen (Noruega).</p>
+              <a href="#">Ler matéria completa →</a>
+            </div>
+          </div>
+        </div>
+
+                <!-- 3 -->
+        <div class="card-wrapper">
+          <div class="card">
+            <div class="face front">
+              <img src="https://media.istockphoto.com/id/942938628/pt/foto/attractive-young-man-surfing-a-wave-off-the-coast.jpg?s=612x612&w=0&k=20&c=dkP_9N9Zg3b_E_J5JwGhf4i0zN4QvUiSTx3B6K6IjHQ=" alt="Surf">
+              <div class="front-content">
+                <span>Surf • 20h12</span>
+                <h3>Mais investimentos, mais protagonismo no surfe</h3>
+              </div>
+            </div>
+            <div class="face back">
+              <p>O surfe como um esporte olímpico fez sua estreia nos Jogos Olímpicos de Tóquio realizados em 2021. A decisão de incluir a modalidade foi anunciada pelo Comitê Olímpico Internacional (COI) em 2016 com o objetivo de atrair o público jovem.</p>
+              <a href="#">Ver os reforços →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="card-wrapper">
+          <div class="card">
+            <div class="face front">
+              <img src="https://media.istockphoto.com/id/1465896648/pt/foto/greeting-the-opponent-at-the-end-of-the-beach-tennis-game.jpg?s=612x612&w=0&k=20&c=f4eJBDPZ7-LlPzaIeFmxPQj-VGmDJtzRQnwVvyCUJkY=" alt="Airbadminton">
+              <div class="front-content">
+                <span>Airbadminton • 19h30</span>
+                <h3>João Pessoa sedia torneio nacional de Airbadminton</h3>
+              </div>
+            </div>
+            <div class="face back">
+              <p>Você já reparou como uma partida de tênis consegue combinar poder, velocidade, estratégia e elegância em poucos minutos?</p>
+              <a href="#">Assistir o vídeo →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="card-wrapper">
+          <div class="card">
+            <div class="face front">
+              <img src="https://media.istockphoto.com/id/1263725554/pt/foto/people-playing-futevolei-in-salvador.jpg?s=612x612&w=0&k=20&c=o0pNivDBKdakp2OFMEhyqrdmiIVy_wSQtWwVj4cy4B0=" alt="Futsal">
+              <div class="front-content">
+                <span>Futsal • 21h05</span>
+                <h3>Senado reconhece futsal e altinha como esportes</h3>
+              </div>
+            </div>
+            <div class="face back">
+              <p>A Comissão de Esporte do Senado (CEsp) aprovou na quarta-feira (1º de outubro) dois projetos de lei que reconhecem oficialmente o futsal e a altinha como modalidades esportivas.</p>
+              <a href="#">Ver highlights →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 -->
+        <div class="card-wrapper">
+          <div class="card">
+            <div class="face front">
+              <img src="https://media.istockphoto.com/id/184629980/pt/foto/linha-de-corredores-no-in%C3%ADcio-de-uma-faixa.jpg?s=2048x2048&w=is&k=20&c=2opuZXhU6IRR24wv01qPtg07-9U1TC9x3IIo-lx8xbQ=" alt="Atletismo">
+              <div class="front-content">
+                <span>Atletismo • 18h22</span>
+                <h3>Atletismo confirma 43 atletas do Brasil em Paris 2024</h3>
+              </div>
+            </div>
+            <div class="face back">
+              <p>A Confederação Brasileira de Atletismo (CBAt) anunciou a lista dos 43 atletas do país classificados à Olimpíada de Paris – 19 mulheres e 24 homens.</p>
+              <a href="#">Leia mais →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7 -->
+        <div class="card-wrapper">
+          <div class="card">
+            <div class="face front">
+              <img src="https://media.istockphoto.com/id/840686758/pt/foto/bmx-bike-stunt-table-top.jpg?s=612x612&w=0&k=20&c=ZvrAEU1FEWeOx7pMMUoTPjMCkOJFPFq0Upcf7gFz5f8=" alt="Bmx">
+              <div class="front-content">
+                <span>BMX • 17h50</span>
+                <h3>Andreu Toledo triunfa na 2ª Etapa do Paulista de BMX</h3>
+              </div>
+            </div>
+            <div class="face back">
+              <p>O último fim de semana em Americana-SP foi marcado por uma impressionante demonstração de talento e habilidade no Campeonato Paulista de BMX 2024, onde Andrey Toledo, representando o Ursofrango Team, conquistou a primeira posição na 2ª etapa da competição.</p>
+              <a href="#">Ver o nocaute →</a>
+            </div>
+          </div>
+        </div>
+        <!-- (resto das 6 notícias mantidas igual ao seu código) -->
+
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- CONTATO -->
+<section id="contato" class="aba">
+  <div class="container" style="padding:80px 0;">
+    <h1 style="color: var(--verde); text-align:center; margin-bottom:40px;">Contato</h1>
+
+    <form style="max-width:600px; margin:0 auto;">
+      <input type="text" placeholder="Seu nome" style="width:100%; padding:12px; margin-bottom:15px; background:#1a1a1a; border:1px solid #2d2d2d; color:white; border-radius:8px;">
+      <input type="email" placeholder="Seu e-mail" style="width:100%; padding:12px; margin-bottom:15px; background:#1a1a1a; border:1px solid #2d2d2d; color:white; border-radius:8px;">
+      <textarea rows="6" placeholder="Digite sua mensagem" style="width:100%; padding:12px; margin-bottom:15px; background:#1a1a1a; border:1px solid #2d2d2d; color:white; border-radius:8px;"></textarea>
+
+      <button style="background: var(--verde); padding:12px 25px; border:none; border-radius:8px; cursor:pointer; color:white; font-size:1.1rem;">
+        Enviar mensagem
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- PROGRAMAÇÃO -->
+<section id="programacao" class="aba" style="padding:80px 0;">
+  <div class="container">
+    <h1 style="color:var(--verde); text-align:center; margin-bottom:30px;">Programação da Semana</h1>
+
+    <table style="width:100%; border-collapse:collapse; background:#1a1a1a;">
+      <tr>
+        <th style="background:var(--verde); padding:15px;">Dia</th>
+        <th style="background:var(--verde); padding:15px;">Evento</th>
+        <th style="background:var(--verde); padding:15px;">Horário</th>
+      </tr>
+
+      <tr>
+        <td style="padding:15px; border:1px solid #333;">Segunda</td>
+        <td style="padding:15px; border:1px solid #333;">Debate Esportivo</td>
+        <td style="padding:15px; border:1px solid #333;">20h00</td>
+      </tr>
+
+      <tr>
+        <td style="padding:15px; border:1px solid #333;">Quarta</td>
+        <td style="padding:15px; border:1px solid #333;">Rodada do Brasileirão</td>
+        <td style="padding:15px; border:1px solid #333;">21h30</td>
+      </tr>
+
+      <tr>
+        <td style="padding:15px; border:1px solid #333;">Sábado</td>
+        <td style="padding:15px; border:1px solid #333;">Pré-jogo + Transmissão</td>
+        <td style="padding:15px; border:1px solid #333;">18h00</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre" class="aba" style="padding:80px 0;">
+  <div class="container">
+    <h1 style="color: var(--verde); text-align:center; margin-bottom:30px;">Sobre</h1>
+
+    <p style="text-align:center; max-width:700px; margin:0 auto; color:#ccc;">
+      O Estacio Esportes é um portal dedicado às principais notícias esportivas do Brasil e do mundo.
+      Criado com foco em informação, dinamismo e credibilidade.
+    </p>
+  </div>
+</section>
+
+<!-- CONTINUAÇÃO -->
+<section id="continuacao" class="aba" style="padding:80px 0;">
+  <div class="container">
+    <h1 style="color: var(--verde); text-align:center; margin-bottom:30px;">Continuação</h1>
+
+    <p style="text-align:center; max-width:700px; margin:0 auto; color:#ccc;">
+      Aqui vai o seu texto que aparecerá quando o botão de "Continuação" for clicado.
+    </p>
+<main>
+  <!-- FUTEBOL -->
+  <section id="futebol" class="active">
+    <h2>⚽ História e impacto do Futebol</h2>
+    <p class="lead">O futebol foi introduzido no Brasil no final do século XIX, por Charles Miller. Esse estudante paulista retornou da Inglaterra em 1894 e trouxe na bagagem diversos artigos, como bolas, uniformes e um livro com as regras estabelecidas. Por conta disso, Charles Miller é atualmente considerado o pai do esporte no Brasil.
+
+Após a chegada ao país, o futebol rapidamente se popularizou na sociedade. Inicialmente, a adesão aconteceu de maneira elitizada, pois era restrito à aristocracia da sociedade brasileira. No entanto, com o crescimento urbano do país, o esporte popularizou-se entre as camadas populares, com a organização dos clubes de futebol.</p>
+
+    <img class="hero" src="https://images.pexels.com/photos/399187/pexels-photo-399187.jpeg" alt="campo de futebol">
+
+    <div class="grid">
+      <div class="card"><h3>Evolução tática</h3><p class="note">Esquemas táticos são formas, táticas de jogo, as quais o treinador arma, para desestruturar a equipe adversária. Tanto ofensiva como defensivamente, essas formações são de extrema valia para a beleza do futebol. Dessa forma vários esquemas foram estudados, e se conseguiu entender um pouco mais sobre futebol.</p></div>
+      <div class="card"><h3>Brasil nas Copas</h3><p class="note">Sede de duas Copas do Mundo (1950 e 2014) masculinas, o Brasil é a única seleção a participar de todas as edições do evento e a maior vencedora da competição, com cinco títulos, todos fora de casa e invictos. Na edição de 2018, o Brasil foi a primeira seleção a ser classificada, com quatro rodadas de antecedência nas eliminatórias da América do Sul.</p></div>
+      <div class="card"><h3>Grandes jogadores</h3><p class="note">Pelé, Garrincha, Ronaldo, Romário e Neymar marcaram épocas.</p></div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <p class="note">O futebol contemporâneo combina tática, ciência do esporte e análise de dados. Clubes de ponta utilizam GPS, monitoramento de carga de treino e análise de vídeo para otimizar desempenho. O mercado de transferências movimenta quantias significativas anualmente, e a formação de jovens atletas em categorias de base continua sendo essencial para a renovação dos elencos.</p>
+      <p class="note">Projetos sociais baseados no futebol são comuns no Brasil e no mundo — promovendo inclusão, educação e desenvolvimento de habilidades para jovens em situação de vulnerabilidade. Além disso, a evolução das transmissões, streaming e direitos de mídia mudaram a forma como o público acompanha os jogos, ampliando a audiência global.</p>
+      <p class="note">Em termos de regras, a introdução do VAR (árbitro assistente de vídeo) trouxe novas discussões sobre justiça e fluidez das partidas. A tecnologia tenta reduzir erros claros, embora seu uso gere debates sobre interpretação e tempo de jogo.</p>
+    </div>
+  </section>
+
+  <!-- BASQUETE -->
+  <section id="basquete">
+    <h2>🏀 Basquete — origem e fenômeno global</h2>
+    <p class="lead">O basquetebol foi criado pelo professor de Educação Física canadense James Naismith (1861-1940), em 1891. Sua invenção foi desenvolvida quando ele publicou as 13 regras para jogar basquetebol, em 1892.</p>
+
+    <img class="hero" src="https://images.pexels.com/photos/358042/pexels-photo-358042.jpeg" alt="basquete">
+
+    <div class="grid">
+      <div class="card"><h3>WNBA</h3><p class="note">WNBA é uma competição de basquete para feminino. O país em que WNBA está sendo jogado é EUA.</p></div>
+      <div class="card"><h3>Tática moderna</h3><p class="note">O basquetebol é mais do que competências técnicas como o remate e o passe. A consciência tática, a leitura do jogo, a tomada de decisões inteligentes e a execução de estratégias dão às equipas uma vantagem competitiva.</p></div>
+      <div class="card"><h3>Brasil no basquete</h3><p class="note">O basquete do Brasil está entre os esportes mais populares.[1] Tendo sido um dos primeiros países a conhecê-lo, após sua criação,[2] o Brasil tem seu destaque no cenário internacional, com a seleção nacional masculina sendo campeã mundial por duas vezes (1959 e 1963), e vice por outras duas vezes (1954 e 1970), além de ser junto a Grã-Bretanha a única seleção que esteve presentes a todas as edições do torneio, enquanto a feminina conquistou um título (1994).</p></div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <p class="note">Nos últimos anos, o basquete mundial aperfeiçoou o aproveitamento dos arremessos de longa distância e a mobilidade dos pivôs. Treinamento específico de força e condicionamento é complementado por trabalho de mobilidade e prevenção de lesões.</p>
+      <p class="note">Competição internacional e as ligas europeias têm elevado o nível técnico, e programas de base investem em desenvolvimento individual de jogadores desde os 8-10 anos. No Brasil, além da NBA, há muita atividade em campeonatos universitários e clubes formadores.</p>
+      <p class="note">O crescimento da modalidade feminina (WNBA e ligas locais) traz mais visibilidade e inspira novas gerações, com investimentos em infraestrutura e cobertura midiática.</p>
+    </div>
+  </section>
+
+  <!-- FÓRMULA 1 -->
+  <section id="formula1">
+    <h2>🏎️ Fórmula 1 — tecnologia e competição</h2>
+
+    <!-- IMAGEM DO CARRO (OPÇÃO 1) -->
+  <img class="hero" src="https://motorshow.com.br/wp-content/uploads/sites/2/2025/03/hamilton01.jpg" alt="formula1">
+
+
+
+    <div class="card" id="f1_oque" style="display:block; margin-top:12px;">
+      <h3>O que é</h3>
+      <p class="note">Fórmula 1 (também F1; em inglês: Formula One) é a categoria mais avançada do esporte a motor e é regulamentada pela Federação Internacional de Automobilismo. O "Campeonato Mundial de Pilotos", que se tornou o Campeonato Mundial de Fórmula 1 da FIA em 1981, tem sido uma das principais categorias de corrida em todo o mundo desde sua temporada inaugural em 1950. A palavra "fórmula" no nome se refere ao conjunto de regras às quais todos os carros dos participantes devem estar em conformidade.[2] Uma temporada de Fórmula 1 consiste em uma série de corridas, conhecidas como Grandes Prêmios, que acontecem em todo o mundo em circuitos construídos para esse fim e em vias públicas fechadas.</p>
+    </div>
+
+    <div class="card" id="f1_como" style="display:none; margin-top:12px;">
+      <h3>Como funciona</h3>
+      <p class="note">Equipes têm dois pilotos; as corridas distribuem pontos que definem campeões de pilotos e construtores. Tecnologias incluem motores híbridos e telemetria avançada.</p>
+    </div>
+
+    <div class="card" id="f1_jornada" style="display:none; margin-top:12px;">
+      <h3>Jornada</h3>
+      <p class="note">A trajetória costuma passar por kart, categorias de base (F4, F3, F2) até chegar à F1.</p>
+    </div>
+
+    <div class="card" id="f1_curiosidades" style="display:none; margin-top:12px;">
+      <h3>Curiosidades</h3>
+      <p class="note">Elementos como DRS, halos de segurança e pneus de diferentes compostos fazem parte da estratégia de corrida.</p>
+    </div>
+
+    <div class="card" id="f1_treinamento" style="display:none; margin-top:12px;">
+      <h3>Treinamento</h3>
+      <p class="note">Pilotos treinam força (pescoço e core), reflexos e usam simuladores para ajustar voltas e estratégias.</p>
+    </div>
+
+    <div class="card" id="f1_perigos" style="display:none; margin-top:12px;">
+      <h3>Perigos e segurança</h3>
+      <p class="note">Embora a F1 tenha sido historicamente perigosa, melhorias como o HALO e padrões de projeto reduziram mortes e lesões graves.</p>
+    </div>
+
+    <div style="margin-top:16px;">
+      <p class="note">Além da pilotagem em si, a Fórmula 1 é um setor com forte investimento em inovação: materiais compostos, simulação computacional e sistemas híbridos são desenvolvidos por engenheiros especializados. As equipes trabalham durante semanas para acertar acertos de suspensão, relações de câmbio e mapeamentos de potência para cada pista.</p>
+      <p class="note">O calendário global e a logística das equipes envolvem transportar centenas de toneladas de equipamento pelo mundo, exigindo coordenação de transporte aéreo, marítimo e terrestre. A regulamentação técnica muda frequentemente, forçando equipes a adaptar rapidamente seus projetos para manter competitividade.</p>
+    </div>
+  </section>
+
+  <!-- NATAÇÃO -->
+  <section id="natacao">
+    <h2>🏊 Natação — benefícios e prática</h2>
+    <p class="lead">A natação traz inúmeros benefícios para a saúde, como melhora da saúde cardiovascular e respiratória, fortalecimento muscular completo, aumento da flexibilidade e combate ao estresse e ansiedade. Para praticar, comece com aulas para aprender as técnicas básicas de respiração e movimentação, adaptadas a exercícios de baixo impacto, sendo recomendável nadar de forma regular (pelo menos duas vezes por semana).</p>
+
+    <img class="hero" src="https://images.pexels.com/photos/863988/pexels-photo-863988.jpeg" alt="natação">
+
+    <div class="grid">
+      <div class="card"><h3>Estilos competitivos</h3><p class="note">Os quatro estilos competitivos de natação são o borboleta, o costas, o peito e o nado livre (crawl). Eles se diferenciam pela técnica de braços, pernas e posicionamento do corpo, sendo o nado livre geralmente o mais rápido e o borboleta o mais exigente.</p></div>
+      <div class="card"><h3>Brasil na natação</h3><p class="note">A natação no Brasil é um esporte que vem ganhando popularidade no país, à medida que talentos individuais surgem, a modalidade se reestrutura e mais investimentos são aportados. O Brasil participa da natação nos Jogos Olímpicos desde 1920, juntamente com a primeira delegação olímpica brasileira. Hoje o país conta com nomes de peso em competições internacionais, que trazem um número crescente de bons resultados, como recordes sul-americanos e mundiais, finais e medalhas no Campeonato Mundial e Olimpíadas e torneios nacionais considerados de alto nível.</p></div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <p class="note">A natação é amplamente usada na reabilitação física e tem baixo impacto articular, sendo indicada para todas as idades. Treinos combinam séries aeróbicas e anaeróbicas, trabalho de técnica de braçada e viradas, além de exercícios de força fora da água.</p>
+      <p class="note">As competições de natação vão desde meet locais até campeonatos mundiais e Olimpíadas. O uso de análise de vídeo para correção de técnica e o treinamento em piscina de competição com cronômetros eletrônicos são práticas comuns entre atletas de alto nível.</p>
+    </div>
+  </section>
+
+  <!-- LUTAS -->
+  <section id="lutas">
+    <h2>🥋 Lutas — história e estilos</h2>
+    <p class="lead">As lutas são uma das formas mais antigas de atividade física e cultural, presentes em diversas civilizações ao longo da história. Desde os gladiadores na Roma Antiga até as artes marciais do Oriente, cada cultura desenvolveu suas próprias técnicas e estilos de combate. Hoje, as lutas não são apenas uma forma de defesa pessoal, mas também um esporte que promove disciplina, respeito e saúde física e mental. No mundo moderno, as lutas se manifestam em competições internacionais, academias de treinamento e até mesmo em eventos de entretenimento, como o UFC (Ultimate Fighting Championship).
+
+Além de serem práticas esportivas e culturais, as lutas carregam consigo uma rica história e um profundo significado cultural. Por exemplo, o judô foi a primeira arte marcial a se tornar um esporte olímpico, estreando nos Jogos Olímpicos de Tóquio em 1964. O MMA (Mixed Martial Arts), por outro lado, é uma modalidade que tem crescido rapidamente em popularidade, combinando técnicas de várias artes marciais em combates eletrizantes. Compreender as origens, características e a evolução dessas lutas ajuda não apenas a valorizá-las como práticas esportivas, mas também a reconhecer sua importância cultural e histórica.</p>
+
+    <img class="hero" src="https://images.pexels.com/photos/4761791/pexels-photo-4761791.jpeg" alt="lutas">
+
+    <div class="grid">
+      <div class="card"><h3>Judô</h3><p class="note">O judô é uma arte marcial originária do Japão, criada por Jigoro Kano em 1882. Kano desenvolveu o judô a partir do jiu-jitsu tradicional japonês, com o objetivo de criar uma prática que enfatizasse a técnica e a alavancagem ao invés da força bruta. O judô é caracterizado por suas técnicas de projeção, imobilização, estrangulamento e chave de braço, que podem ser usadas tanto em competições quanto em defesa pessoal.
+
+Uma das principais contribuições do judô foi a introdução de um sistema de graduação por faixas, que indica o nível de habilidade e conhecimento do praticante. Esse sistema foi adotado por muitas outras artes marciais e se tornou um padrão em disciplinas de combate. O judô também se destaca por seu espírito de respeito e disciplina, valores fundamentais que são ensinados a todos os praticantes.
+
+O judô foi a primeira arte marcial a se tornar um esporte olímpico, estreando nos Jogos Olímpicos de Tóquio em 1964. Desde então, tem sido uma presença constante nos Jogos, promovendo a paz e a amizade entre as nações através do esporte. O judô é praticado por milhões de pessoas em todo o mundo e continua a crescer em popularidade.</p></div>
+      <div class="card"><h3>Jiu-Jitsu</h3><p class="note">O jiu-jítsu é uma luta em que o atleta tenta dominar o adversário através de técnicas de torção ou estrangulamento.
+
+A luta acontece num tatame e os atletas usam quimono e uma faixa na cintura. As faixas, que indicam a habilidade e a hierarquia dos atletas com 16 anos ou mais, podem ser de 8 cores diferentes. Esta é a ordem do menos para o mais experiente: branca, azul, roxa, marrom, preta, vermelha e preta, vermelha e branca, vermelha.</p></div>
+      <div class="card"><h3>Muay Thai</h3><p class="note">Originário da Tailândia, o muay thai é conhecido como a “arte dos oito membros”, pois utiliza punhos, cotovelos, joelhos e canelas para desferir golpes. Essa técnica evoluiu para um estilo de combate completo, onde o corpo inteiro é usado como arma natural, com movimentos potentes e precisos!</p></div>
+      <div class="card"><h3>Taekwondo</h3><p class="note">O taekwondo é um esporte de combate com origem coreana, cujo objetivo é somar pontos através de técnicas de chutes e socos precisos no adversário.As lutas são realizadas em um tatame e os atletas usam uma roupa branca chamada dobok, que é conhecida popularmente como o quimono do taekwondo. Uma das principais diferenças entre o quimono tradicional é a abertura da roupa, que no dobok abre nos lados e não na frente.</p></div>
+      <div class="card"><h3>Karate</h3><p class="note">Os atletas do karatê usam quimono e uma faixa na cintura. As faixas representam a graduação dos atletas e podem ter 8 cores diferentes, iniciando com a branca e terminando com a preta, nesta ordem: branca, amarela, vermelha, laranja, verde, roxa, marrom e preta.
+
+O karatê teve origem em Okinawa, que atualmente faz parte do Japão, mas que antes pertencia à China. Foi no Japão que o karatê evoluiu e entrou oficialmente nos Jogos Olímpicos de Tóquio, em 2020.</p></div>
+      <div class="card"><h3>MMA</h3><p class="note">Com origem nos torneios de vale tudo no Brasil, e posteriormente popularizado nos Estados Unidos, o MMA (Mixed Martial Arts) é um esporte de combate que reúne técnicas de diferentes lutas e artes marciais, como:Jiu-Jitsu,Muay Thai,Boxe,Wrestling.
+        Seu objetivo é permitir um confronto mais completo, onde os atletas podem usar tanto golpes em pé quanto no chão. Por esse motivo, a modalidade é caracterizada pela versatilidade e exigência física: o lutador precisa ser rápido, forte e estratégico.
+      </p></div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <p class="note">O treinamento em artes marciais envolve não só técnica de luta, mas também trabalho estratégico, condicionamento físico e preparação mental. Muitos praticantes relatam benefícios como aumento da confiança, disciplina e autocontrole.</p>
+      <p class="note">Competições variam muito em regras — enquanto o judô tem pontuação por projeções e imobilizações, o boxe prioriza golpes limpos e contagem de rounds. O MMA, por sua vez, integra técnicas de várias artes, exigindo multidisciplinaridade dos atletas.</p>
+      <p class="note">Além da vertente esportiva, muitas academias oferecem aulas focadas em defesa pessoal, controle de estresse e condicionamento para públicos amplos — desde crianças até idosos, adaptando intensidade e técnicas conforme a necessidade.</p>
+    </div>
+  </section>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p>© 2025 Estacio Esportes - Todos os direitos reservados</p>
+  </div>
+</footer>
+
+<script>
+  // sistema de abas
+  function mostrarAba(id) {
+    document.querySelectorAll('.aba').forEach(sec => sec.classList.remove('ativa'));
+    document.getElementById(id).classList.add('ativa');
+  }
+
+  // flip card
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => {
+      card.classList.toggle('flipped');
+    });
+  });
+</script>
+<script>
+function showLogin() {
+  document.getElementById("login-form").style.display = "block";
+  document.getElementById("register-form").style.display = "none";
+
+  document.querySelectorAll(".auth-tab")[0].classList.add("active");
+  document.querySelectorAll(".auth-tab")[1].classList.remove("active");
+}
+
+function showRegister() {
+  document.getElementById("login-form").style.display = "none";
+  document.getElementById("register-form").style.display = "block";
+
+  document.querySelectorAll(".auth-tab")[0].classList.remove("active");
+  document.querySelectorAll(".auth-tab")[1].classList.add("active");
+}
+
+function enterSite() {
+  // Aqui você pode validar usuário e senha se quiser
+  document.getElementById("auth-screen").style.display = "none";
+}
+
+function registerUser() {
+  alert("Conta criada com sucesso!");
+  showLogin();
+}
+</script>
+
+</body>
+</html>
